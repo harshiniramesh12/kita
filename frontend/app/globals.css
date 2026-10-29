@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 45, 52, 54;
+  --background-start-rgb: 244, 249, 248;
+  --background-end-rgb: 255, 255, 255;
+}
+
+* {
+  scrollbar-color: #a8d5ba transparent;
+}
+
+::selection {
+  color: #ffffff;
+  background: #0d4f4f;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background:
+    radial-gradient(ellipse at top left, rgba(168, 213, 186, 0.2), transparent 34rem),
+    linear-gradient(to bottom, rgb(var(--background-start-rgb)), rgb(var(--background-end-rgb)));
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(26, 107, 107, 0.35);
+  outline-offset: 2px;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

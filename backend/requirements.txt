@@ -1,0 +1,58 @@
+# =========================
+# Web Framework
+# =========================
+fastapi
+uvicorn[standard]
+python-multipart
+
+# =========================
+# Database - MongoDB (async client + GridFS ship with pymongo; do NOT install the standalone "bson" package)
+# =========================
+pymongo>=4.13
+
+# =========================
+# Data Validation & Settings
+# =========================
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv
+
+# =========================
+# LLM Providers (analysis engines)
+# =========================
+google-genai
+openai
+
+# =========================
+# Speech / Audio
+# =========================
+faster-whisper
+av
+numpy
+
+# =========================
+# HTTP
+# =========================
+httpx
+
+# =========================
+# LangChain (not used by the analysis engines yet)
+# =========================
+langchain
+langchain-core
+langchain-community
+langchain-openai
+langchain-google-genai
+langchain-anthropic
+
+# =========================
+# Authentication & Security
+# =========================
+python-jose[cryptography]
+passlib[bcrypt]
+
+# =========================
+# Testing
+# =========================
+pytest
+pytest-asyncio
