@@ -2,27 +2,52 @@
 
 ## Project Overview
 
-KitaBicara is a Malay pronunciation error detection system for non-Malay students at Universiti Utara Malaysia (UUM). The system helps users improve their Malay pronunciation through audio recording, speech recognition, pronunciation analysis, and learning feedback.
+KitaBicara (API title: "BicaraKita") is a Malay pronunciation error detection system for non-Malay
+students at Universiti Utara Malaysia (UUM). Students record a Malay word; the system detects which
+sounds (phonemes) they mispronounced and gives feedback, plus optional AI feedback on pronunciation
+and grammar.
+
+## How pronunciation is checked
+
+Two independent paths, shown together in the chat:
+
+1. **Phoneme-level verification (core)** - `backend/src/pronunciation/`
+   - A pretrained phoneme model, **wav2vec2** (`facebook/wav2vec2-xlsr-53-espeak-cv-ft`), turns the
+     audio into the IPA phonemes the student actually produced ("Heard sounds").
+   - These are aligned with the reference phonemes of the target word (`alignment.py`,
+     `assessment.py`) to find substitutions, deletions and additions per syllable.
+   - Feedback and practice tips come from `feedback.py`.
+   - References (word, IPA, syllables, target phonemes) live in MongoDB, seeded from `seed_data.py`.
+   - Enabled with `PHONEME_RECOGNIZER=wav2vec2-espeak`; without it `/api/pronunciation/verify`
+     returns 503 instead of guessing.
+2. **AI feedback** - `backend/src/insights/`
+   - **Google Gemini** or **OpenAI audio** models listen to the recording and return a transcript,
+     grammar check, pronunciation feedback and tips as structured JSON.
+   - Available models are discovered from the API keys (`discovery.py`, cached in `catalog.py`).
+
+Speech-to-text transcripts (e.g. Whisper) are deliberately not used for pronunciation: a correct
+word transcript is not evidence of correct pronunciation. A "Whisper + text LLM" engine existed and
+was removed (commit `0adfff5`; `git revert 0adfff5` restores it).
 
 ## Technology Stack
 
 ### Frontend
-- **Framework**: Next.js 14 with App Router
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS with custom color palette
-- **State Management**: React Hooks
-- **HTTP Client**: Axios
-- **Form Validation**: React Hook Form + Zod
-- **Audio Recording**: MediaRecorder API (browser native)
-- **Icons**: Lucide React
+- **Framework**: Next.js 14 (App Router), React 18, TypeScript
+- **Styling**: Tailwind CSS (palette in `tailwind.config.ts`), Lucide icons
+- **Auth**: Supabase (`lib/supabase.ts`, `contexts/AuthContext.tsx`, `components/ProtectedRoute.tsx`)
+- **HTTP Client**: Axios (`lib/api.ts`)
+- **Forms**: React Hook Form + Zod
+- **Audio Recording**: MediaRecorder API (`hooks/useAudioRecorder.ts`)
+- **Languages**: Bahasa Melayu / English interface (`lib/i18n/`)
 
 ### Backend
-- **Framework**: FastAPI
-- **Language**: Python 3.10+
-- **Database**: PostgreSQL
-- **ORM**: SQLAlchemy
-- **Data Validation**: Pydantic v2
-- **ASGI Server**: Uvicorn
+- **Framework**: FastAPI on Uvicorn, Python 3.10+
+- **Database**: MongoDB via PyMongo async client; audio stored in GridFS
+- **Validation / settings**: Pydantic v2, pydantic-settings (`src/config.py`, reads `backend/.env`)
+- **Audio**: PyAV + NumPy (`src/insights/audio.py`)
+- **Phoneme model**: PyTorch + Hugging Face Transformers (`src/pronunciation/wav2vec2.py`)
+- **AI providers**: `google-genai`, `openai`
+- **Tests**: pytest + pytest-asyncio (`backend/tests/`)
 
 ## Build Commands
 
@@ -30,10 +55,11 @@ KitaBicara is a Malay pronunciation error detection system for non-Malay student
 ```bash
 cd frontend
 npm install              # Install dependencies
-npm run dev              # Start development server (localhost:3000)
-npm run build            # Build for production
-npm run start            # Start production server
-npm run lint             # Run ESLint
+npm run dev              # Development server (localhost:3000)
+npm run build            # Production build
+npm run start            # Production server
+npm run lint             # ESLint
+npx tsc --noEmit         # Type check
 ```
 
 ### Backend
@@ -43,150 +69,107 @@ python -m venv .venv                    # Create virtual environment
 .venv\Scripts\activate                  # Activate venv (Windows)
 source .venv/bin/activate               # Activate venv (Unix)
 pip install -r requirements.txt         # Install dependencies
-uvicorn app.main:app --reload           # Start development server (localhost:8000)
+python -m src.pronunciation.seed        # Seed pronunciation references (safe to re-run)
+python server.py                        # Start server (port from SERVER_PORT, default 8000)
+python -m pytest -q                     # Run tests
 ```
 
-## Database Setup
+The wav2vec2 model (~1.2 GB) is downloaded from Hugging Face on first use.
 
-```bash
-# Create database
-createdb kitabicara
-
-# Create tables (from backend directory with venv activated)
-python -c "from app.database import engine, Base; Base.metadata.create_all(bind=engine)"
-```
+### Windows services
+`services/install.ps1` installs the backend and frontend as Windows services (WinSW).
+See `services/README.md`.
 
 ## Environment Configuration
 
-### Frontend (.env.local)
+Full list with comments: `backend/.env.example` and `frontend/.env.example`.
+
+### Frontend (`frontend/.env.local`)
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
-### Backend (.env)
+### Backend (`backend/.env`) - main settings
 ```
-DATABASE_URL=postgresql://user:password@localhost:5432/kitabicara
-SECRET_KEY=your-secret-key-here
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
+MONGODB_URL=mongodb://localhost:27017
+MONGODB_DB_NAME=kita-db
+SECRET_KEY=change-me-to-a-long-random-string
 BACKEND_CORS_ORIGINS=["http://localhost:3000","http://localhost:3001"]
-MAX_UPLOAD_SIZE=10485760
-UPLOAD_DIR=uploads
-ASR_LANGUAGE=ms
+GEMINI_API_KEY=            # optional; keys saved on the Settings page take precedence
+OPENAI_API_KEY=
+PHONEME_RECOGNIZER=wav2vec2-espeak
 ```
 
 ## Project Structure
 
-### Frontend Key Files
+### Frontend (`frontend/`)
 - `app/page.tsx` - Landing page
-- `app/dashboard/page.tsx` - Dashboard with stats and activity
-- `app/workspace/page.tsx` - Main pronunciation workspace
-- `components/layout/Sidebar.tsx` - Navigation sidebar
-- `hooks/useAudioRecorder.ts` - Audio recording hook
-- `lib/api.ts` - API client with axios
-- `lib/data.ts` - Sample target words data
-- `types/index.ts` - TypeScript type definitions
+- `app/auth/page.tsx` - Sign in / sign up
+- `app/workspace/page.tsx` - Main practice workspace (record, verify, AI feedback)
+- `app/history/page.tsx`, `app/dashboard/page.tsx`, `app/feedback/page.tsx`, `app/insights/page.tsx`
+- `app/settings/page.tsx` - AI model, API keys, microphone filter, recording limit
+- `components/chat/` - `ChatComposer.tsx`, `ChatTurn.tsx` (shows heard vs reference sounds)
+- `components/results/VerdictCard.tsx` - Correct / incorrect / unclear verdict
+- `components/layout/Sidebar.tsx` - Navigation (`menuItems` array)
+- `lib/verdict.ts` - Verdict rules (phoneme result wins over AI estimate)
+- `types/index.ts` - TypeScript types
 
-### Backend Key Files
-- `app/main.py` - FastAPI application entry point
-- `app/core/config.py` - Configuration settings
-- `app/database/__init__.py` - Database connection
-- `app/models/` - SQLAlchemy database models
-- `app/schemas/` - Pydantic schemas for API
-- `app/api/routers/` - API route handlers
+### Backend (`backend/`)
+- `server.py` - Entry point; `app.py` - FastAPI app
+- `api/routers/` - Route registration; `api/endpoints/` - Handlers; `api/schemas/` - Pydantic schemas
+- `src/config.py` - Settings
+- `src/db/` - MongoDB access (recordings, references, attempts, API keys)
+- `src/pronunciation/` - Phoneme recognition, alignment, assessment, feedback, seed data
+- `src/insights/` - AI model discovery, prompts and engines (`engines/gemini.py`, `engines/openai_audio.py`)
 
-## Color Palette
-
-The design system uses a teal/mint green color scheme:
-- Primary Dark: `#0D4F4F` (Dark teal green)
-- Primary Light: `#1A6B6B`
-- Secondary: `#A8D5BA` (Soft mint green)
-- Background: `#F8F9FA` (Off-white)
-- Text Primary: `#2D3436` (Charcoal gray)
-- Text Secondary: `#636E72`
-- Success: `#2ECC71` (Green)
-- Warning: `#F39C12` (Amber)
-- Error: `#E74C3C` (Soft red)
-
-## Current Implementation Status
-
-### Completed ✅
-- Full frontend with all pages (Landing, Dashboard, Workspace, Error Detection, Feedback, History, Settings)
-- Audio recording using MediaRecorder API
-- Responsive sidebar navigation
-- Design system with reusable UI components
-- Backend FastAPI structure with all routers
-- Database models for all entities
-- API schemas with Pydantic
-- Placeholder implementations for ASR and pronunciation analysis
-
-### Needs Integration 🔄
-- Real speech recognition (currently using placeholder)
-- Real pronunciation analysis (currently using placeholder)
-- User authentication system
-- Cloud storage for audio files
-
-### Limitations ⚠️
-- Backend returns placeholder data for transcription and analysis
-- No user authentication implemented yet
-- Audio files stored locally
-- Pronunciation analysis based on basic text comparison
-
-## Development Notes
-
-### Adding New Target Words
-Edit `frontend/lib/data.ts` and add to `sampleTargetWords` array. Each word should have:
-- id (string)
-- word (string)
-- meaning (string, optional)
-- example (string, optional)
-- pronunciation (string, optional)
-- category (string, optional)
-
-### Adding New Pages
-1. Create page in `frontend/app/[page-name]/page.tsx`
-2. Use `Sidebar` component for consistent layout
-3. Add menu item in `components/layout/Sidebar.tsx` menuItems array
-
-### Adding API Endpoints
-1. Create router in `backend/app/api/routers/[name].py`
-2. Register in `backend/app/main.py`
-3. Add schema in `backend/app/schemas/` if needed
-4. Add model in `backend/app/models/` if needed
+Dependency direction: `server.py -> app.py -> api/routers -> api/endpoints -> src/*`. `src/` never imports `api/`.
 
 ## API Endpoints
 
-- `POST /api/audio/upload` - Upload audio recording
-- `POST /api/speech-to-text` - Transcribe audio
-- `POST /api/pronunciation/analyze` - Analyze pronunciation
-- `GET /api/pronunciation/feedback/{analysis_id}` - Get feedback
-- `GET /api/history` - Get recording history
-- `GET /api/history/{recording_id}` - Get specific recording
-- `DELETE /api/history/{recording_id}` - Delete recording
-- `GET /api/settings` - Get user settings
-- `PUT /api/settings` - Update user settings
+- `GET /health` - Health and database status
+- `GET /api/options` - Available AI models and provider errors
+- `GET /api/pronunciation/references` - List reference words
+- `GET|PATCH /api/pronunciation/references/{word}` - Get / update a reference
+- `POST /api/pronunciation/references/{word}/audio` - Add reference audio
+- `GET /api/pronunciation/references/{word}/audio/{audio_id}` - Get reference audio
+- `POST /api/pronunciation/verify` - Phoneme-level verification of a recording against a word
+- `POST /api/pronunciation/recognize` - Phonemes heard in a recording (no verdict)
+- `GET /api/pronunciation/history` - Verification history
+- `GET|POST /api/recordings`, `GET|DELETE /api/recordings/{id}`, `GET /api/recordings/{id}/audio`
+- `POST /api/recordings/{id}/analyze` - AI analysis with the selected model
+- `GET /api/settings/api-keys`, `PUT|DELETE /api/settings/api-keys/{provider}` - Provider API keys
 
-## Testing
+## Development Notes
 
-The project currently has basic structure for testing but comprehensive tests are not yet implemented. When adding tests:
-- Frontend: Use React Testing Library
-- Backend: Use pytest with pytest-asyncio
+### Adding reference words
+Add entries to `backend/src/pronunciation/seed_data.py`, then run `python -m src.pronunciation.seed`.
+Only references with `verification_status=verified` are assessed
+(`PRONUNCIATION_REQUIRE_VERIFIED_REFERENCE`).
+
+### Adding pages
+1. Create `frontend/app/[page-name]/page.tsx`
+2. Add a menu item in `components/layout/Sidebar.tsx`
+3. Add interface text to both `lib/i18n/en.ts` and `lib/i18n/ms.ts`
+
+### Adding API endpoints
+1. Handler in `backend/api/endpoints/[name].py`, schema in `backend/api/schemas/`
+2. Register in `backend/api/routers/`
+3. Business logic and database access go in `backend/src/`
 
 ## Important Notes
 
 1. **PowerShell Execution Policy**: On Windows, npx may be blocked. Use `cmd /c` prefix for npm commands.
-2. **Database**: PostgreSQL must be running before starting backend.
-3. **Virtual Environment**: Always activate Python venv before running backend commands.
-4. **Port Conflicts**: Ensure ports 3000 (frontend) and 8000 (backend) are available.
-5. **Placeholder Data**: Current backend implementations return placeholder data. Real integration needed for production.
+2. **MongoDB** must be running before starting the backend.
+3. **Virtual Environment**: Always activate the Python venv before running backend commands.
+4. **Ports**: frontend 3000, backend `SERVER_PORT` (default 8000). `NEXT_PUBLIC_API_URL` must point
+   at the backend, and the frontend origin must be in `BACKEND_CORS_ORIGINS`.
 
 ## Future Work
 
 - Fine-tune a phoneme recognizer on Malay speech for more accurate pronunciation checks
-- Implement phoneme-level pronunciation analysis
-- Add user authentication with JWT
-- Implement cloud storage for audio files
-- Add comprehensive testing suite
-- Implement caching for frequently accessed data
-- Add rate limiting to API endpoints
-- Implement logging and monitoring
+- Verify more reference words and add native-speaker reference audio
+- Cloud storage for audio files
+- Frontend tests (React Testing Library)
+- Rate limiting, logging and monitoring
