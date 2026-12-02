@@ -15,7 +15,7 @@ export default function WelcomePage() {
   return (
     <div
       className="relative isolate flex min-h-screen flex-col bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: "url('/main-wallpaper.jpeg')" }}
+      style={{ backgroundImage: "url('/4.jpeg')" }}
     >
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
         <Logo />
