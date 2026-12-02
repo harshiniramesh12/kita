@@ -15,9 +15,9 @@ class RecordingResponse(BaseModel):
     content_type: str
     size_bytes: int
     duration_seconds: float | None
-    language: str
+    language: str  # always "ms": pronunciation is assessed in Bahasa Melayu only
     model: str
-    speaker_nativeness: str
+    target_word: str | None = None
     source: RecordingSource
     status: RecordingStatus
     error: str | None

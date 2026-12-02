@@ -2,45 +2,82 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 45, 52, 54;
-  --background-start-rgb: 244, 249, 248;
-  --background-end-rgb: 255, 255, 255;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+    line-height: 1.6;
+  }
+
+  * {
+    scrollbar-color: #c7d2fe transparent;
+  }
+
+  ::selection {
+    color: #ffffff;
+    background: #6438b8;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(52, 120, 246, 0.55);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-* {
-  scrollbar-color: #a8d5ba transparent;
-}
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[15px] font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand-gradient text-white shadow-glow hover:brightness-110 active:brightness-95;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-white text-brand-navy hover:border-brand-sky hover:bg-brand-ice;
+  }
+  .btn-ghost {
+    @apply btn min-h-10 px-3 text-ink-soft hover:bg-brand-ice hover:text-brand-navy;
+  }
+  .btn-danger {
+    @apply btn border border-error/40 bg-white text-error-ink hover:bg-error-soft;
+  }
 
-::selection {
-  color: #ffffff;
-  background: #0d4f4f;
-}
+  .card {
+    @apply rounded-2xl border border-line bg-card shadow-card;
+  }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background:
-    radial-gradient(ellipse at top left, rgba(168, 213, 186, 0.2), transparent 34rem),
-    linear-gradient(to bottom, rgb(var(--background-start-rgb)), rgb(var(--background-end-rgb)));
-}
+  .field {
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-muted transition hover:border-brand-sky focus:border-brand-blue focus:outline-none focus:ring-4 focus:ring-brand-light disabled:opacity-60;
+  }
 
-button,
-a,
-input,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid rgba(26, 107, 107, 0.35);
-  outline-offset: 2px;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .ipa {
+    @apply font-ipa;
+    font-feature-settings: normal;
+    letter-spacing: 0.01em;
   }
 }

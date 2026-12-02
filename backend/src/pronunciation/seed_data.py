@@ -1,0 +1,75 @@
+"""Initial draft reference list.
+
+These IPA values are DRAFT transcriptions. They are seeded with
+verification_status="pending_review" and must be checked by a phonetician before use.
+"""
+
+DRAFT_SOURCE = "Initial draft reference list - requires phonetic verification"
+
+# Words that must be reviewed manually before they are used in a pronunciation test.
+MANUAL_REVIEW_NOTES: dict[str, str] = {
+    "kole": "Flagged for manual review before it is used in a pronunciation test.",
+}
+
+INITIAL_REFERENCES: list[tuple[str, str]] = [
+    ("lori", "[lo+ri]"),
+    ("penerokaan", "[pə+nə+ro+ka+an]"),
+    ("khazanah", "[xa+za+nah]"),
+    ("mereka", "[mə+re+ka]"),
+    ("berleluasa", "[bər+lə+lu+a+sa]"),
+    ("malah", "[ma+lah]"),
+    ("rakyat", "[raʔ+jat]"),
+    ("hampir", "[ham+pir]"),
+    ("akhbar", "[ax+bar]"),
+    ("purata", "[pu+ra+ta]"),
+    ("amalan", "[a+ma+lan]"),
+    ("fenomena", "[fe+no+me+na]"),
+    ("ramai", "[ra+mai]"),
+    ("kereta", "[kə+re+ta]"),
+    ("rambut", "[ram+but]"),
+    ("banyak", "[ba+ɲaʔ]"),
+    ("akhir", "[a+xir]"),
+    ("perempuan", "[pə+rem+pu+an]"),
+    ("perbincangan", "[pər+bin+ca+ŋan]"),
+    ("kecemerlangan", "[kə+cə+mər+la+ŋan]"),
+    ("bola", "[bo+la]"),
+    ("tadah", "[ta+dah]"),
+    ("perap", "[pʰə+rap]"),
+    ("mulai", "[mu+lai]"),
+    ("mengenai", "[mə+ŋə+nai]"),
+    ("mesra", "[məs+ra]"),
+    ("untuk", "[un+tuʔ]"),
+    ("takut", "[ta+kut̚]"),
+    ("bakul", "[ba+kul]"),
+    ("masuk", "[ma+suʔ]"),
+    ("terima", "[tə+ri+ma]"),
+    ("tetapi", "[tə+ta+pi]"),
+    ("bersungguh", "[bər+suŋ+guh]"),
+    ("datang", "[da+taŋ]"),
+    ("penduduk", "[pən+du+duʔ]"),
+    ("dalam", "[da+lam]"),
+    ("khabar", "[xa+bar]"),
+    ("ikan", "[i+kan]"),
+    ("nyamuk", "[ɲa+muʔ]"),
+    ("rumah", "[ru+mah]"),
+    ("nyanyi", "[ɲa+ɲi]"),
+    ("minyak", "[mi+ɲaʔ]"),
+    ("bunga", "[bu+ŋa]"),
+    ("tangan", "[ta+ŋan]"),
+    ("bangun", "[ba+ŋun]"),
+    ("dengan", "[də+ŋan]"),
+    ("tengah", "[tə+ŋah]"),
+    ("sungai", "[su+ŋai]"),
+    ("lipat", "[li+pat̚]"),
+    ("gali", "[ga+li]"),
+    ("ikat", "[i+kat̚]"),
+    ("lihat", "[li+hat]"),
+    ("sari", "[sa+ri]"),
+    ("ipar", "[i+par]"),
+    ("bila", "[bi+la]"),
+    ("cari", "[tʃa+ri]"),
+    ("merah", "[mə+rah]"),
+    ("sate", "[sa+te]"),
+    ("kole", "[ko+le]"),
+    ("kotak", "[ko+taʔ]"),
+]

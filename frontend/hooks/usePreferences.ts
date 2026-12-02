@@ -7,12 +7,9 @@ const STORAGE_KEY = "bicarakita.preferences";
 const AUDIO_FILTERS: AudioFilter[] = ["none", "low-cut", "voice-clarity"];
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  language: "",
   model: "",
-  speakerNativeness: "",
   audioFilter: "none",
-  maxRecordingSeconds: 60,
-  autoAnalyze: false,
+  maxRecordingSeconds: 30,
   confirmDelete: true,
 };
 
@@ -32,15 +29,13 @@ function save(preferences: Preferences) {
   }
 }
 
-/** Resolve stored preferences against the backend options, falling back to the first valid choice. */
+/** Resolve stored preferences against the backend options. Older stored keys
+ * (language, speakerNativeness, autoAnalyze) are ignored and dropped on the next save. */
 function resolve(stored: Partial<Preferences>, options: Options | null): Preferences {
-  const pick = (value: string | undefined, valid: string[]) =>
-    value && valid.includes(value) ? value : valid[0] ?? "";
-  const availableModels = options?.models.filter((m) => m.available).map((m) => m.id) ?? [];
+  const available = options?.models.filter((model) => model.available).map((model) => model.id) ?? [];
+  const models = available.length ? available : options?.models.map((model) => model.id) ?? [];
   return {
-    language: pick(stored.language, options?.languages.map((l) => l.value) ?? []),
-    model: pick(stored.model, availableModels.length ? availableModels : options?.models.map((m) => m.id) ?? []),
-    speakerNativeness: pick(stored.speakerNativeness, options?.speaker_types.map((s) => s.value) ?? []),
+    model: stored.model && models.includes(stored.model) ? stored.model : models[0] ?? "",
     audioFilter: AUDIO_FILTERS.includes(stored.audioFilter as AudioFilter)
       ? (stored.audioFilter as AudioFilter)
       : DEFAULT_PREFERENCES.audioFilter,
@@ -48,7 +43,6 @@ function resolve(stored: Partial<Preferences>, options: Options | null): Prefere
       typeof stored.maxRecordingSeconds === "number" && stored.maxRecordingSeconds >= 0
         ? stored.maxRecordingSeconds
         : DEFAULT_PREFERENCES.maxRecordingSeconds,
-    autoAnalyze: stored.autoAnalyze ?? DEFAULT_PREFERENCES.autoAnalyze,
     confirmDelete: stored.confirmDelete ?? DEFAULT_PREFERENCES.confirmDelete,
   };
 }

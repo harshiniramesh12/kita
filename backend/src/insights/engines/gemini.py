@@ -40,16 +40,14 @@ async def generate(model: str, system: str, contents: list) -> AnalysisResult:
     raise RuntimeError("unreachable")
 
 
-async def analyze_audio(
-    model: str, audio: bytes, content_type: str, language: str, speaker_nativeness: str
-) -> AnalysisResult:
+async def analyze_audio(model: str, audio: bytes, content_type: str, system: str) -> AnalysisResult:
     data, mime = ensure_format(audio, content_type, GEMINI_AUDIO_TYPES)
     return await generate(
         model,
-        prompts.system_prompt(language, speaker_nativeness),
+        system,
         [types.Part.from_bytes(data=data, mime_type=mime), prompts.audio_user_prompt()],
     )
 
 
-async def analyze_text(model: str, user_prompt: str, language: str, speaker_nativeness: str) -> AnalysisResult:
-    return await generate(model, prompts.system_prompt(language, speaker_nativeness), [user_prompt])
+async def analyze_text(model: str, user_prompt: str, system: str) -> AnalysisResult:
+    return await generate(model, system, [user_prompt])

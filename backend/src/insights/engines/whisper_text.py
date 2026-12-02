@@ -36,10 +36,8 @@ def _transcribe(audio: bytes, language: str) -> tuple[str, list[tuple[str, float
     return " ".join(texts).strip(), words
 
 
-async def analyze(
-    text_provider: str, model: str, audio: bytes, language: str, speaker_nativeness: str
-) -> AnalysisResult:
+async def analyze(text_provider: str, model: str, audio: bytes, language: str, system: str) -> AnalysisResult:
     transcript, words = await asyncio.to_thread(_transcribe, audio, language)
     user_prompt = prompts.transcript_user_prompt(transcript, words)
     engine = gemini if text_provider == "gemini" else openai_audio
-    return await engine.analyze_text(model, user_prompt, language, speaker_nativeness)
+    return await engine.analyze_text(model, user_prompt, system)

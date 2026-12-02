@@ -31,6 +31,10 @@ yarn-error.log*
 .pnpm-debug.log*
 .vercel
 
+# ---- Windows services (WinSW binaries are downloaded by install.ps1) ----
+services/**/*.exe
+services/logs/
+
 # ---- Editors / OS ----
 .vscode/
 .idea/

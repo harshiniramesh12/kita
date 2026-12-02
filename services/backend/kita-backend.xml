@@ -1,0 +1,31 @@
+<!--
+  WinSW config for the BicaraKita backend (FastAPI via server.py).
+  %BASE% = this folder. Host/port come from backend\.env (SERVER_HOST / SERVER_PORT).
+-->
+<service>
+  <id>kita-backend</id>
+  <name>BicaraKita Backend</name>
+  <description>BicaraKita FastAPI backend (speech analysis API).</description>
+
+  <executable>%BASE%\..\..\backend\.venv\Scripts\python.exe</executable>
+  <arguments>server.py</arguments>
+  <workingdirectory>%BASE%\..\..\backend</workingdirectory>
+
+  <!-- Services must not use the dev auto-reloader. -->
+  <env name="SERVER_RELOAD" value="false" />
+  <env name="PYTHONUNBUFFERED" value="1" />
+  <env name="HF_HUB_DISABLE_SYMLINKS_WARNING" value="1" />
+
+  <depend>MongoDB</depend>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+
+  <logpath>%BASE%\..\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

@@ -1,29 +1,26 @@
 import json
 
-from src.insights.catalog import languages, speaker_types
+from src.config import settings
 from src.insights.models import AnalysisResult
 
 
-def _speaker_context(speaker_nativeness: str) -> str:
-    label = speaker_types().get(speaker_nativeness, speaker_nativeness)
-    if speaker_nativeness == "native":
-        return (
-            f"The speaker is a {label.lower()}. Focus on clarity, formal/standard usage and "
-            "subtle pronunciation slips; do not penalise accepted regional accents."
-        )
+def _target_context(target_word: str | None) -> str:
+    if not target_word:
+        return "The learner did not specify a target word; assess whatever Malay they said."
     return (
-        f"The speaker is a {label.lower()}. Expect first-language interference "
-        "(vowel quality, consonant clusters, stress, tones, final consonants). "
-        "Name the likely interference when you explain an error."
+        f'The learner was practising the Malay word "{target_word}". Compare what you hear with the '
+        "standard Malay pronunciation of that word."
     )
 
 
-def system_prompt(language_code: str, speaker_nativeness: str) -> str:
-    language = languages().get(language_code, language_code)
+def system_prompt(feedback_language: str, target_word: str | None = None) -> str:
+    """Pronunciation is always assessed in Bahasa Melayu; only the feedback language varies."""
+    language = settings.PRONUNCIATION_LANGUAGE_NAME
+    feedback = settings.FEEDBACK_LANGUAGES.get(feedback_language, settings.FEEDBACK_LANGUAGES["en"])
     return f"""You are an expert {language} language tutor and phonetician.
-You evaluate a learner's spoken {language}.
+You evaluate a learner's spoken {language} (standard Malay, ms-MY).
 
-{_speaker_context(speaker_nativeness)}
+{_target_context(target_word)}
 
 Tasks:
 1. Transcribe exactly what was said (keep the speaker's mistakes, do not auto-correct).
@@ -32,14 +29,17 @@ Tasks:
    and give the full corrected sentence.
 3. Pronunciation: decide if the utterance is well pronounced. For every mispronounced word give
    how it was heard, the correct pronunciation as a syllable respelling (stressed syllable in CAPS),
-   the IPA, what exactly was wrong (sound, vowel length, stress, tone) and a concrete practice tip.
+   the IPA, what exactly was wrong (which sound was substituted, deleted or added, vowel length,
+   stress) and a concrete practice tip.
 4. Give short, encouraging overall feedback with the top priorities to practise.
 
 Rules:
 - Scores are integers 0-100.
 - If the audio is silent, unintelligible or not in {language}, say so in overall_feedback,
   set is_correct / is_well_pronounced to false and leave issue lists empty.
-- Write explanations in English; keep target-language words in {language}.
+- Do not assume anything about the speaker's background, ethnicity or first language.
+- Write every explanation, tip, summary and the overall feedback in {feedback}.
+  Keep Malay words, respellings and IPA exactly as they are; never translate the Malay words.
 - Never invent errors: if something is correct, return an empty issues list."""
 
 

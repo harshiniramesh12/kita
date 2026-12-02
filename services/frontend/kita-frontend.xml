@@ -1,0 +1,31 @@
+<!--
+  WinSW config for the BicaraKita frontend (Next.js production server).
+  %BASE% = this folder. Requires a production build (install.ps1 runs `npm run build`).
+  The API URL is baked in at build time from frontend\.env.local (NEXT_PUBLIC_API_URL).
+-->
+<service>
+  <id>kita-frontend</id>
+  <name>BicaraKita Frontend</name>
+  <description>BicaraKita Next.js frontend.</description>
+
+  <executable>node</executable>
+  <!-- Port: change -p here (must be listed in the backend's BACKEND_CORS_ORIGINS). -->
+  <arguments>node_modules\next\dist\bin\next start -p 3001</arguments>
+  <workingdirectory>%BASE%\..\..\frontend</workingdirectory>
+
+  <env name="NODE_ENV" value="production" />
+  <env name="NEXT_TELEMETRY_DISABLED" value="1" />
+
+  <depend>kita-backend</depend>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>15 sec</stoptimeout>
+
+  <logpath>%BASE%\..\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

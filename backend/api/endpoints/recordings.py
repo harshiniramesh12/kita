@@ -1,24 +1,18 @@
 from fastapi import File, Form, HTTPException, Response, UploadFile, status
 
+from api.endpoints.uploads import read_audio_upload
 from api.schemas import RecordingResponse, RecordingSource
 from src.config import settings
 from src.db import recordings
 from src.insights import catalog
 from src.insights.audio import base_mime
 
-# Browsers report some audio uploads/recordings with a video/* container type.
-_EXTRA_AUDIO_TYPES = {"video/webm", "video/mp4", "video/ogg", "application/ogg"}
-
 
 def not_found(recording_id: str) -> HTTPException:
     return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Recording {recording_id} not found")
 
 
-async def _validate_choices(language: str, model: str, speaker_nativeness: str) -> None:
-    if language not in catalog.languages():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Unsupported language: {language}")
-    if speaker_nativeness not in catalog.speaker_types():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Unsupported speaker type: {speaker_nativeness}")
+async def _validate_model(model: str) -> None:
     await catalog.refresh()
     try:
         catalog.get_model(model)
@@ -28,34 +22,25 @@ async def _validate_choices(language: str, model: str, speaker_nativeness: str) 
 
 async def create_recording(
     audio: UploadFile = File(...),
-    language: str = Form(...),
     model: str = Form(...),
-    speaker_nativeness: str = Form(...),
+    target_word: str | None = Form(None, max_length=100),
     source: RecordingSource = Form("recorded"),
     duration_seconds: float | None = Form(None),
 ) -> RecordingResponse:
-    await _validate_choices(language, model, speaker_nativeness)
-
-    content_type = audio.content_type or "application/octet-stream"
-    mime = base_mime(content_type)
-    if not (mime.startswith("audio/") or mime in _EXTRA_AUDIO_TYPES):
-        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, f"Not an audio file: {content_type}")
-
-    data = await audio.read(settings.MAX_UPLOAD_SIZE + 1)
-    if len(data) > settings.MAX_UPLOAD_SIZE:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Audio file is too large")
-    if not data:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Audio file is empty")
+    """Save a clip for analysis. The assessed language is always Bahasa Melayu."""
+    await _validate_model(model)
+    data, content_type = await read_audio_upload(audio)
+    word = target_word.strip() if target_word else None
 
     doc = await recordings.create(
         audio=data,
         filename=audio.filename or "recording",
         content_type=content_type,
-        language=language,
+        language=settings.PRONUNCIATION_LANGUAGE,
         model=model,
-        speaker_nativeness=speaker_nativeness,
         source=source,
         duration_seconds=duration_seconds,
+        target_word=word or None,
     )
     return RecordingResponse.model_validate(doc)
 

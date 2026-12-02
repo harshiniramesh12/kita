@@ -1,4 +1,4 @@
-"""Selector options (languages, speaker types, models).
+"""Analysis model options.
 
 Models are discovered from the providers for the configured API keys and cached;
 only models the keys can actually use are offered.
@@ -96,11 +96,3 @@ def get_model(model_id: str) -> ModelOption:
         if option.id == model_id:
             return option
     raise UnknownModel(model_id)
-
-
-def languages() -> dict[str, str]:
-    return settings.SUPPORTED_LANGUAGES
-
-
-def speaker_types() -> dict[str, str]:
-    return settings.SPEAKER_TYPES

@@ -44,9 +44,9 @@ async def create(
     content_type: str,
     language: str,
     model: str,
-    speaker_nativeness: str,
     source: str,
     duration_seconds: float | None,
+    target_word: str | None = None,
 ) -> dict[str, Any]:
     audio_file_id = await get_audio_bucket().upload_from_stream(
         filename, audio, metadata={"content_type": content_type}
@@ -60,7 +60,7 @@ async def create(
         "duration_seconds": duration_seconds,
         "language": language,
         "model": model,
-        "speaker_nativeness": speaker_nativeness,
+        "target_word": target_word,
         "source": source,
         "status": "pending",
         "error": None,

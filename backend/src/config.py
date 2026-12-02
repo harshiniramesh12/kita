@@ -32,17 +32,12 @@ class Settings(BaseSettings):
     BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:3001"]
     MAX_UPLOAD_SIZE: int = 10 * 1024 * 1024
 
-    # Selector options
-    SUPPORTED_LANGUAGES: dict[str, str] = {
-        "ms": "Bahasa Melayu",
-        "en": "English",
-        "ta": "Tamil",
-        "zh": "Mandarin",
-    }
-    SPEAKER_TYPES: dict[str, str] = {
-        "native": "Native speaker",
-        "non_native": "Non-native speaker",
-    }
+    # Pronunciation is always assessed in Bahasa Melayu; it is not user-selectable.
+    PRONUNCIATION_LANGUAGE: str = "ms"
+    PRONUNCIATION_LANGUAGE_NAME: str = "Bahasa Melayu"
+    # Languages the learner-facing feedback can be written in (the interface language).
+    FEEDBACK_LANGUAGES: dict[str, str] = {"ms": "Bahasa Melayu", "en": "English"}
+    DEFAULT_FEEDBACK_LANGUAGE: str = "ms"
 
     # LLM providers (keys can also be saved from the Settings page)
     GEMINI_API_KEY: str = ""
@@ -73,6 +68,27 @@ class Settings(BaseSettings):
 
     # Audio conversion target for engines that need WAV
     WAV_SAMPLE_RATE: int = 16000
+
+    # Pronunciation references (MongoDB collections)
+    PRONUNCIATION_REFERENCES_COLLECTION: str = "pronunciation_references"
+    PRONUNCIATION_REFERENCE_AUDIO_COLLECTION: str = "pronunciation_reference_audio"
+    PRONUNCIATION_ATTEMPTS_COLLECTION: str = "pronunciation_attempts"
+
+    # Phoneme-level verification. Empty PHONEME_RECOGNIZER = none installed: /verify returns 503.
+    PHONEME_RECOGNIZER: str = ""
+    PHONEME_SAMPLE_RATE: int = 16000
+    # Used when PHONEME_RECOGNIZER=wav2vec2-espeak (downloaded from Hugging Face on first use).
+    PHONEME_MODEL_ID: str = "facebook/wav2vec2-xlsr-53-espeak-cv-ft"
+    PHONEME_TORCH_THREADS: int = 0  # 0 = PyTorch default
+    # Only references with verification_status "verified" (and no manual-review flag) are assessable.
+    PRONUNCIATION_REQUIRE_VERIFIED_REFERENCE: bool = True
+    PRONUNCIATION_MIN_CONFIDENCE: float = 0.7
+    PRONUNCIATION_MIN_PHONEME_CONFIDENCE: float = 0.6
+    PRONUNCIATION_MAX_ERROR_RATE: float = 0.5
+    PRONUNCIATION_IGNORE_DIACRITICS: bool = True
+    # Recording quality gates (before the recognizer runs) -> inconclusive
+    PRONUNCIATION_MIN_AUDIO_SECONDS: float = 0.3
+    PRONUNCIATION_MIN_RMS: float = 0.003  # float32 RMS in [-1, 1]; below this the clip is treated as silent
 
 
 @lru_cache

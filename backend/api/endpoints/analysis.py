@@ -12,8 +12,9 @@ logger = logging.getLogger(__name__)
 
 async def analyze_recording(recording_id: str, body: AnalyzeRequest | None = None) -> RecordingResponse:
     model_id = body.model if body else None
+    feedback_language = body.feedback_language if body else None
     try:
-        doc = await service.analyze_recording(recording_id, model_id)
+        doc = await service.analyze_recording(recording_id, model_id, feedback_language)
     except recordings.RecordingNotFound:
         raise not_found(recording_id)
     except service.ModelUnavailable as exc:

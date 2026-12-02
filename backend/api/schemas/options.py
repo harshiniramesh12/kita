@@ -20,7 +20,7 @@ class ProviderError(BaseModel):
 
 
 class OptionsResponse(BaseModel):
-    languages: list[Choice]
-    speaker_types: list[Choice]
+    pronunciation_language: Choice  # fixed: Bahasa Melayu
+    feedback_languages: list[Choice]
     models: list[ModelChoice]
     provider_errors: list[ProviderError]

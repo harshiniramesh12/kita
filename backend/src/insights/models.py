@@ -62,5 +62,6 @@ class Analysis(BaseModel):
 
     result: AnalysisResult
     model: str
+    feedback_language: str | None = None
     assessed_from: Literal["audio", "transcript"]
     analyzed_at: datetime

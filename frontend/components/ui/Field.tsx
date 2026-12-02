@@ -2,32 +2,30 @@
 
 import { ChevronDown } from "lucide-react";
 
-export const controlClass =
-  "w-full rounded-md border border-neutral-700 bg-black px-2.5 py-1.5 text-sm text-neutral-100 hover:border-neutral-500 focus:border-neutral-400 disabled:opacity-50";
-
 interface SelectProps {
   label: string;
   value: string | number;
   onChange: (value: string) => void;
   disabled?: boolean;
+  id?: string;
   children: React.ReactNode;
 }
 
-export function Select({ label, value, onChange, disabled, children }: SelectProps) {
+export function Select({ label, value, onChange, disabled, id, children }: SelectProps) {
   return (
-    <label className="relative block min-w-0 flex-1">
-      <span className="sr-only">{label}</span>
+    <div className="relative w-full min-w-0">
       <select
+        id={id}
         aria-label={label}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className={`${controlClass} appearance-none truncate pr-8`}
+        className="field appearance-none truncate pr-10"
       >
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
-    </label>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+    </div>
   );
 }
 
@@ -39,13 +37,41 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${checked ? "bg-secondary" : "bg-neutral-700"}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? "bg-brand-gradient" : "bg-slate-300"}`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
-          checked ? "translate-x-[18px]" : "translate-x-0.5"
+        className={`absolute left-0 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+          checked ? "translate-x-6" : "translate-x-1"
         }`}
       />
     </button>
+  );
+}
+
+export function Notice({
+  tone,
+  icon,
+  title,
+  children,
+}: {
+  tone: "info" | "success" | "error" | "warning";
+  icon?: React.ReactNode;
+  title?: string;
+  children: React.ReactNode;
+}) {
+  const tones = {
+    info: "border-brand-light bg-brand-ice text-brand-navy",
+    success: "border-success/30 bg-success-soft text-success-ink",
+    error: "border-error/30 bg-error-soft text-error-ink",
+    warning: "border-warning/30 bg-warning-soft text-warning-ink",
+  };
+  return (
+    <div role={tone === "error" ? "alert" : undefined} className={`flex gap-3 rounded-xl border px-4 py-3 text-sm ${tones[tone]}`}>
+      {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
+      <div className="min-w-0 space-y-0.5">
+        {title && <p className="font-semibold">{title}</p>}
+        <div className="leading-relaxed">{children}</div>
+      </div>
+    </div>
   );
 }

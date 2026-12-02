@@ -1,12 +1,15 @@
 from api.schemas import Choice, ModelChoice, OptionsResponse, ProviderError
+from src.config import settings
 from src.insights import catalog
 
 
 async def get_options(refresh: bool = False) -> OptionsResponse:
     await catalog.refresh(force=refresh)
     return OptionsResponse(
-        languages=[Choice(value=code, label=label) for code, label in catalog.languages().items()],
-        speaker_types=[Choice(value=key, label=label) for key, label in catalog.speaker_types().items()],
+        pronunciation_language=Choice(
+            value=settings.PRONUNCIATION_LANGUAGE, label=settings.PRONUNCIATION_LANGUAGE_NAME
+        ),
+        feedback_languages=[Choice(value=code, label=label) for code, label in settings.FEEDBACK_LANGUAGES.items()],
         models=[
             ModelChoice(
                 id=option.id,

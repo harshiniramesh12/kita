@@ -6,9 +6,7 @@ from src.insights.clients import openai as client
 from src.insights.models import AnalysisResult
 
 
-async def analyze_audio(
-    model: str, audio: bytes, content_type: str, language: str, speaker_nativeness: str
-) -> AnalysisResult:
+async def analyze_audio(model: str, audio: bytes, content_type: str, system: str) -> AnalysisResult:
     # OpenAI audio input accepts only wav/mp3; always normalise to WAV.
     wav = to_wav(audio)
     response = await client().chat.completions.create(
@@ -17,7 +15,7 @@ async def analyze_audio(
         messages=[
             {
                 "role": "system",
-                "content": f"{prompts.system_prompt(language, speaker_nativeness)}\n\n{prompts.json_instructions()}",
+                "content": f"{system}\n\n{prompts.json_instructions()}",
             },
             {
                 "role": "user",
@@ -34,14 +32,14 @@ async def analyze_audio(
     return prompts.parse_result(response.choices[0].message.content or "")
 
 
-async def analyze_text(model: str, user_prompt: str, language: str, speaker_nativeness: str) -> AnalysisResult:
+async def analyze_text(model: str, user_prompt: str, system: str) -> AnalysisResult:
     response = await client().chat.completions.create(
         model=model,
         response_format={"type": "json_object"},
         messages=[
             {
                 "role": "system",
-                "content": f"{prompts.system_prompt(language, speaker_nativeness)}\n\n{prompts.json_instructions()}",
+                "content": f"{system}\n\n{prompts.json_instructions()}",
             },
             {"role": "user", "content": user_prompt},
         ],
