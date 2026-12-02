@@ -27,7 +27,6 @@ class DiscoveredModel:
 class Discovery:
     gemini: list[DiscoveredModel]
     openai_audio: list[DiscoveredModel]
-    openai_text: list[DiscoveredModel]
     errors: dict[str, str]
 
 
@@ -79,26 +78,22 @@ async def _discover_gemini() -> list[DiscoveredModel]:
     return _sort([model for model, ok in zip(candidates, usable) if ok])
 
 
-async def _discover_openai() -> tuple[list[DiscoveredModel], list[DiscoveredModel]]:
+async def _discover_openai() -> list[DiscoveredModel]:
     page = await clients.openai().models.list()
-    audio: list[DiscoveredModel] = []
-    text: list[DiscoveredModel] = []
-    for model in page.data:
-        name = model.id
-        if not name.startswith(settings.OPENAI_MODEL_PREFIX):
-            continue
-        if "audio" in name and not _excluded(name, settings.OPENAI_AUDIO_MODEL_EXCLUDE):
-            audio.append(DiscoveredModel(name=name, label=name))
-        elif not _excluded(name, settings.OPENAI_TEXT_MODEL_EXCLUDE):
-            text.append(DiscoveredModel(name=name, label=name))
-    return _sort(audio), _sort(text)
+    audio = [
+        DiscoveredModel(name=model.id, label=model.id)
+        for model in page.data
+        if model.id.startswith(settings.OPENAI_MODEL_PREFIX)
+        and "audio" in model.id
+        and not _excluded(model.id, settings.OPENAI_AUDIO_MODEL_EXCLUDE)
+    ]
+    return _sort(audio)
 
 
 async def discover() -> Discovery:
     errors: dict[str, str] = {}
     gemini: list[DiscoveredModel] = []
     openai_audio: list[DiscoveredModel] = []
-    openai_text: list[DiscoveredModel] = []
 
     async def run_gemini():
         nonlocal gemini
@@ -108,9 +103,9 @@ async def discover() -> Discovery:
             errors["gemini"] = str(exc)
 
     async def run_openai():
-        nonlocal openai_audio, openai_text
+        nonlocal openai_audio
         try:
-            openai_audio, openai_text = await _discover_openai()
+            openai_audio = await _discover_openai()
         except Exception as exc:
             errors["openai"] = str(exc)
 
@@ -120,4 +115,4 @@ async def discover() -> Discovery:
     if api_keys.get("openai"):
         jobs.append(run_openai())
     await asyncio.gather(*jobs)
-    return Discovery(gemini=gemini, openai_audio=openai_audio, openai_text=openai_text, errors=errors)
+    return Discovery(gemini=gemini, openai_audio=openai_audio, errors=errors)

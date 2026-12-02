@@ -26,7 +26,6 @@ openai
 # =========================
 # Speech / Audio
 # =========================
-faster-whisper
 av
 numpy
 

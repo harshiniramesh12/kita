@@ -52,21 +52,6 @@ def audio_user_prompt() -> str:
     return "Analyse the attached recording."
 
 
-def transcript_user_prompt(transcript: str, word_confidences: list[tuple[str, float]]) -> str:
-    words = "\n".join(f"- {word.strip()}: {probability:.2f}" for word, probability in word_confidences)
-    return f"""You cannot hear the audio. You are given an automatic (Whisper) transcript and the
-recogniser's confidence for each word (0-1). Words with low confidence or that look like misheard
-versions of a plausible intended word are likely mispronounced. Base the pronunciation assessment on
-this evidence only, state in the pronunciation summary that it was inferred from the transcript,
-and be conservative.
-
-Transcript:
-{transcript}
-
-Word confidence:
-{words or "- (no words recognised)"}"""
-
-
 def parse_result(text: str) -> AnalysisResult:
     """Parse model JSON, tolerating markdown fences or surrounding prose."""
     cleaned = text.strip()

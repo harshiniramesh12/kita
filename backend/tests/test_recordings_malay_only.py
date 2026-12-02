@@ -8,7 +8,7 @@ from src.insights import catalog, prompts
 from tests.conftest import make_wav
 
 FAKE_MODEL = catalog.ModelOption(
-    id="gemini:test", label="Test", engine="gemini", model="test", text_provider=None, assesses_audio=True
+    id="gemini:test", label="Test", engine="gemini", model="test", assesses_audio=True
 )
 
 

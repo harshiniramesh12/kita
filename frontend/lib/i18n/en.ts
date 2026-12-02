@@ -153,7 +153,6 @@ export const en: Dictionary = {
     engines: {
       gemini: "Gemini (listens to audio)",
       openai_audio: "OpenAI (listens to audio)",
-      whisper: "Whisper + text (does not listen to audio)",
     },
     refreshModels: "Check models",
     checking: "Checking…",

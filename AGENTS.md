@@ -72,7 +72,6 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 BACKEND_CORS_ORIGINS=["http://localhost:3000","http://localhost:3001"]
 MAX_UPLOAD_SIZE=10485760
 UPLOAD_DIR=uploads
-ASR_MODEL=whisper
 ASR_LANGUAGE=ms
 ```
 
@@ -183,7 +182,7 @@ The project currently has basic structure for testing but comprehensive tests ar
 
 ## Future Work
 
-- Integrate Whisper or similar ASR model for real speech recognition
+- Fine-tune a phoneme recognizer on Malay speech for more accurate pronunciation checks
 - Implement phoneme-level pronunciation analysis
 - Add user authentication with JWT
 - Implement cloud storage for audio files

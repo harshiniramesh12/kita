@@ -12,8 +12,7 @@ from typing import Literal
 from src.config import settings
 from src.insights import discovery
 
-Engine = Literal["gemini", "openai_audio", "whisper"]
-TextProvider = Literal["gemini", "openai"]
+Engine = Literal["gemini", "openai_audio"]
 
 
 @dataclass(frozen=True)
@@ -22,7 +21,6 @@ class ModelOption:
     label: str
     engine: Engine
     model: str
-    text_provider: TextProvider | None
     assesses_audio: bool
     available: bool = True
 
@@ -45,25 +43,16 @@ _lock = asyncio.Lock()
 def _build(found: discovery.Discovery) -> list[ModelOption]:
     options = [
         ModelOption(
-            id=f"gemini:{m.name}", label=m.label, engine="gemini", model=m.name,
-            text_provider=None, assesses_audio=True,
+            id=f"gemini:{m.name}", label=m.label, engine="gemini", model=m.name, assesses_audio=True,
         )
         for m in found.gemini
     ]
     options += [
         ModelOption(
             id=f"openai_audio:{m.name}", label=m.label, engine="openai_audio", model=m.name,
-            text_provider=None, assesses_audio=True,
+            assesses_audio=True,
         )
         for m in found.openai_audio
-    ]
-    whisper_text = [("gemini", m) for m in found.gemini] + [("openai", m) for m in found.openai_text]
-    options += [
-        ModelOption(
-            id=f"whisper:{provider}/{m.name}", label=f"Whisper + {m.label}", engine="whisper", model=m.name,
-            text_provider=provider, assesses_audio=False,
-        )
-        for provider, m in whisper_text
     ]
     return options
 

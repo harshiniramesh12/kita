@@ -30,18 +30,3 @@ async def analyze_audio(model: str, audio: bytes, content_type: str, system: str
         ],
     )
     return prompts.parse_result(response.choices[0].message.content or "")
-
-
-async def analyze_text(model: str, user_prompt: str, system: str) -> AnalysisResult:
-    response = await client().chat.completions.create(
-        model=model,
-        response_format={"type": "json_object"},
-        messages=[
-            {
-                "role": "system",
-                "content": f"{system}\n\n{prompts.json_instructions()}",
-            },
-            {"role": "user", "content": user_prompt},
-        ],
-    )
-    return prompts.parse_result(response.choices[0].message.content or "")

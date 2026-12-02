@@ -34,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File D:\kita\services\uninstall.ps1
 ```
 
 ## Notes
-- Services run as LocalSystem, so the Whisper model is cached under the system profile
-  (downloaded again on first Whisper use).
+- Services run as LocalSystem, so the phoneme model (wav2vec2) is cached under the system profile
+  (downloaded again on first use).
 - `NEXT_PUBLIC_API_URL` is baked into the frontend at build time; re-run `install.ps1` after changing it.
 - The frontend port must be in the backend's `BACKEND_CORS_ORIGINS`.

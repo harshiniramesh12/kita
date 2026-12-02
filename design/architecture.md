@@ -49,7 +49,7 @@ result rendered in accordion body
   4. **Send** button – saves the clip to the backend
 - Selectors under the composer (options are loaded from `GET /api/options`, never hard-coded):
   1. **Language** – Malay, English, Tamil, Mandarin
-  2. **Model (LLM)** – Gemini, OpenAI audio, Whisper + text LLM (models without API key shown disabled)
+  2. **Model (LLM)** – Gemini, OpenAI audio (models without API key shown disabled)
   3. **Speaker** – Native / Non-native
 
 ### 3.3 Insights page (`app/insights/page.tsx`)
@@ -135,7 +135,6 @@ backend/
       engines/
         gemini.py         audio → Gemini (native audio, structured JSON)
         openai_audio.py   audio → OpenAI gpt-4o-audio (WAV input, JSON)
-        whisper_text.py   audio → faster-whisper transcript + word confidence → text LLM
 ```
 
 Dependency direction: `server.py → app.py → api/routers → api/endpoints → src/*`. `src/` never imports `api/`.
@@ -178,8 +177,8 @@ Models are **discovered, not configured** (`src/insights/discovery.py`, cached i
 - Gemini: list models → keep `gemini-*` with `generateContent`, drop `GEMINI_MODEL_EXCLUDE`
   (tts, image, live, embedding, …) → **probe each with a tiny request** (the list includes models
   closed to new users) → only models that answer are offered. Newest version first.
-- OpenAI: list models (already scoped to the key) → `gpt-*audio*` = audio models, other `gpt-*`
-  minus `OPENAI_TEXT_MODEL_EXCLUDE` = text models for Whisper.
+- OpenAI: list models (already scoped to the key) → `gpt-*audio*` minus
+  `OPENAI_AUDIO_MODEL_EXCLUDE` = audio models.
 - Cached for `MODEL_CACHE_TTL_SECONDS`; refreshed on startup (background), when a key is saved or
   removed, and via `GET /api/options?refresh=true` (Settings → Refresh models).
 - `GET /api/options` returns only usable models plus `provider_errors`.
@@ -191,9 +190,6 @@ Models are **discovered, not configured** (`src/insights/discovery.py`, cached i
 Model ids are `<engine>:<model>`:
 - `gemini:<model>` – audio sent directly; pronunciation judged from audio.
 - `openai_audio:<model>` – audio converted to WAV and sent directly; judged from audio.
-- `whisper:<provider>/<model>` – local faster-whisper transcription with per-word confidence,
-  then a text LLM (`gemini` or `openai`) judges grammar; pronunciation is *inferred* from
-  transcript + low-confidence words (`assessed_from: "transcript"`).
 
 Result (`AnalysisResult`):
 ```
@@ -222,12 +218,9 @@ GEMINI_API_KEY=            (optional; Settings page keys take precedence)
 OPENAI_API_KEY=
 MODEL_CACHE_TTL_SECONDS=21600
 MODEL_PROBE_TIMEOUT_SECONDS=20
-GEMINI_MODEL_EXCLUDE=[...]  OPENAI_AUDIO_MODEL_EXCLUDE=[...]  OPENAI_TEXT_MODEL_EXCLUDE=[...]
+GEMINI_MODEL_EXCLUDE=[...]  OPENAI_AUDIO_MODEL_EXCLUDE=[...]
 ANALYSIS_MAX_RETRIES=2
 ANALYSIS_RETRY_BASE_SECONDS=2
-WHISPER_MODEL_SIZE=small
-WHISPER_DEVICE=cpu
-WHISPER_COMPUTE_TYPE=int8
 ```
 
 ### frontend/.env.local
@@ -237,7 +230,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 
 ## 6. Tech stack
 - Backend: Python 3.10+, FastAPI, Uvicorn, PyMongo async (`AsyncMongoClient`, GridFS),
-  Pydantic v2, pydantic-settings, python-multipart, google-genai, openai, faster-whisper, av.
+  Pydantic v2, pydantic-settings, python-multipart, google-genai, openai, av.
 - Frontend: Next.js 14, React 18, TypeScript, Tailwind CSS, axios, lucide-react, MediaRecorder API.
 
 ## 7. Run

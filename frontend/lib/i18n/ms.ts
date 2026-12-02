@@ -151,7 +151,6 @@ export const ms = {
     engines: {
       gemini: "Gemini (mendengar audio)",
       openai_audio: "OpenAI (mendengar audio)",
-      whisper: "Whisper + teks (tidak mendengar audio)",
     },
     refreshModels: "Semak model",
     checking: "Menyemak…",

@@ -219,7 +219,6 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 BACKEND_CORS_ORIGINS=["http://localhost:3000","http://localhost:3001"]
 MAX_UPLOAD_SIZE=10485760
 UPLOAD_DIR=uploads
-ASR_MODEL=whisper
 ASR_LANGUAGE=ms
 ```
 
@@ -276,7 +275,7 @@ Untuk menambah perkataan baharu ke senarai perkataan sasaran:
 - API routers untuk semua endpoint
 
 ### Fungsi yang Memerlukan Integrasi Tambahan 🔄
-- Pengecaman pertuturan sebenar (Whisper atau model lain)
+- Pengecaman fonem yang dilatih khusus untuk Bahasa Melayu
 - Analisis fonem terperinci
 - Sistem pengesahan pengguna
 - Penyimpanan audio di cloud storage
@@ -304,7 +303,7 @@ pytest
 
 ## Pengembangan Masa Hadapan
 
-- [ ] Integrasi model Whisper untuk pengecaman pertuturan
+- [ ] Latih model pengecaman fonem khusus untuk Bahasa Melayu
 - [ ] Analisis fonem yang lebih terperinci
 - [ ] Sistem pengesahan pengguna dengan JWT
 - [ ] Penyimpanan audio di AWS S3 atau GCS

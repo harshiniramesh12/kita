@@ -10,7 +10,7 @@ export interface Choice {
 export interface ModelChoice {
   id: string;
   label: string;
-  engine: "gemini" | "openai_audio" | "whisper";
+  engine: "gemini" | "openai_audio";
   assesses_audio: boolean;
   available: boolean;
 }

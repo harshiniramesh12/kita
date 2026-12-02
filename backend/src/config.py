@@ -57,14 +57,6 @@ class Settings(BaseSettings):
     ]
     OPENAI_MODEL_PREFIX: str = "gpt-"
     OPENAI_AUDIO_MODEL_EXCLUDE: list[str] = ["realtime", "tts", "transcribe"]
-    OPENAI_TEXT_MODEL_EXCLUDE: list[str] = [
-        "audio", "realtime", "tts", "transcribe", "image", "search", "instruct", "codex",
-    ]
-
-    # Whisper + text LLM pipeline
-    WHISPER_MODEL_SIZE: str = "small"
-    WHISPER_DEVICE: str = "cpu"
-    WHISPER_COMPUTE_TYPE: str = "int8"
 
     # Audio conversion target for engines that need WAV
     WAV_SAMPLE_RATE: int = 16000

@@ -47,7 +47,3 @@ async def analyze_audio(model: str, audio: bytes, content_type: str, system: str
         system,
         [types.Part.from_bytes(data=data, mime_type=mime), prompts.audio_user_prompt()],
     )
-
-
-async def analyze_text(model: str, user_prompt: str, system: str) -> AnalysisResult:
-    return await generate(model, system, [user_prompt])

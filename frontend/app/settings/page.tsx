@@ -15,7 +15,7 @@ import type { ApiKeyStatus, AudioFilter, ModelChoice } from "@/types";
 
 const AUDIO_FILTERS: AudioFilter[] = ["none", "low-cut", "voice-clarity"];
 const RECORDING_LIMITS = [15, 30, 60, 0];
-const ENGINES: ModelChoice["engine"][] = ["gemini", "openai_audio", "whisper"];
+const ENGINES: ModelChoice["engine"][] = ["gemini", "openai_audio"];
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (

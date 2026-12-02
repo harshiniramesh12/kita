@@ -6,7 +6,7 @@ from typing import Any
 from src.config import settings
 from src.db import recordings
 from src.insights import catalog, prompts
-from src.insights.engines import gemini, openai_audio, whisper_text
+from src.insights.engines import gemini, openai_audio
 from src.insights.models import Analysis, AnalysisResult
 
 
@@ -17,12 +17,7 @@ class ModelUnavailable(Exception):
 async def _run(option: catalog.ModelOption, audio: bytes, content_type: str, system: str) -> AnalysisResult:
     if option.engine == "gemini":
         return await gemini.analyze_audio(option.model, audio, content_type, system)
-    if option.engine == "openai_audio":
-        return await openai_audio.analyze_audio(option.model, audio, content_type, system)
-    # Whisper always transcribes in the fixed pronunciation language (Bahasa Melayu).
-    return await whisper_text.analyze(
-        option.text_provider or "", option.model, audio, settings.PRONUNCIATION_LANGUAGE, system
-    )
+    return await openai_audio.analyze_audio(option.model, audio, content_type, system)
 
 
 async def analyze_recording(
