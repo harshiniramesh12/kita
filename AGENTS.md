@@ -148,6 +148,10 @@ Add entries to `backend/src/pronunciation/seed_data.py`, then run `python -m src
 Only references with `verification_status=verified` are assessed
 (`PRONUNCIATION_REQUIRE_VERIFIED_REFERENCE`).
 
+### Evaluating accuracy
+`python -m evaluation.evaluate <folder>` compares the pronunciation check with an expert's
+transcriptions (`labels.csv`) and writes accuracy measures. See `backend/evaluation/README.md`.
+
 ### Adding pages
 1. Create `frontend/app/[page-name]/page.tsx`
 2. Add a menu item in `components/layout/Sidebar.tsx`

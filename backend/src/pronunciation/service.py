@@ -17,8 +17,8 @@ import numpy as np
 from src.config import settings
 from src.db import pronunciation_attempts, pronunciation_references
 from src.insights.audio import decode_pcm
-from src.pronunciation import assessment, feedback
-from src.pronunciation.recognizers import PhonemeRecognizer
+from src.pronunciation import assessment, feedback, ipa
+from src.pronunciation.recognizers import PhonemeRecognition, PhonemeRecognizer
 
 
 class ReferenceNotAssessable(Exception):
@@ -38,7 +38,8 @@ def thresholds() -> assessment.Thresholds:
     )
 
 
-def _decode(audio: bytes) -> np.ndarray:
+def decode(audio: bytes) -> np.ndarray:
+    """Audio file bytes -> mono float32 samples in [-1, 1] at PHONEME_SAMPLE_RATE."""
     try:
         pcm = decode_pcm(audio, settings.PHONEME_SAMPLE_RATE)
     except Exception as exc:
@@ -54,6 +55,17 @@ def _quality_problem(samples: np.ndarray) -> assessment.Assessment | None:
     if rms < settings.PRONUNCIATION_MIN_RMS:
         return assessment.inconclusive("silent", "The recording is silent or too quiet.")
     return None
+
+
+async def assess_samples(
+    parsed: ipa.ParsedTranscription, samples: np.ndarray, recognizer: PhonemeRecognizer
+) -> tuple[assessment.Assessment, PhonemeRecognition | None]:
+    """Quality gates, recognition and assessment. Shared by verify() and the evaluation script."""
+    problem = _quality_problem(samples)
+    if problem:
+        return problem, None
+    recognition = await recognizer.recognize(samples, settings.PHONEME_SAMPLE_RATE, parsed.phonemes)
+    return assessment.assess(parsed, recognition, thresholds()), recognition
 
 
 def _error_dict(error: assessment.PhonemeError) -> dict[str, Any]:
@@ -92,16 +104,9 @@ async def verify(
         )
 
     recognizer = get_recognizer()  # raises RecognizerNotConfigured
-    samples = await asyncio.to_thread(_decode, audio)
+    samples = await asyncio.to_thread(decode, audio)
     parsed = pronunciation_references.parsed_reference(reference)
-
-    recognition = None
-    problem = _quality_problem(samples)
-    if problem:
-        result = problem
-    else:
-        recognition = await recognizer.recognize(samples, settings.PHONEME_SAMPLE_RATE, parsed.phonemes)
-        result = assessment.assess(parsed, recognition, thresholds())
+    result, recognition = await assess_samples(parsed, samples, recognizer)
     message = feedback.build(result)
 
     fields = {
@@ -132,7 +137,7 @@ async def recognize_only(
 ) -> dict[str, Any]:
     """What the phoneme model heard. Gives no correct/incorrect verdict and stores nothing."""
     recognizer = get_recognizer()  # raises RecognizerNotConfigured
-    samples = await asyncio.to_thread(_decode, audio)
+    samples = await asyncio.to_thread(decode, audio)
     reference = None
     if word:
         try:
@@ -161,7 +166,7 @@ async def recognize_only(
 
 def measure_quality(audio: bytes) -> dict[str, Any]:
     """Measured properties of a reference recording (no subjective rating)."""
-    samples = _decode(audio)
+    samples = decode(audio)
     rms = float(np.sqrt(np.mean(np.square(samples)))) if len(samples) else 0.0
     return {
         "duration_seconds": round(len(samples) / settings.PHONEME_SAMPLE_RATE, 3),
